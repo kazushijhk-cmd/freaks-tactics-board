@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FREAKS TACTICS BOARD | アルティメット戦術ボード</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-hover: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --offense: #38bdf8;
+      --defense: #f43f5e;
+      --disc: #facc15;
+      --cone: #fb923c;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ヘッダー */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .user-status {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .status-pill strong {
+      color: var(--accent);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+    .sync-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .sync-dot.syncing { background: var(--disc); }
+    .sync-dot.offline { background: var(--danger); }
+
+    .admin-badge {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* レイアウト全体（左ナビ＋メイン） */
+    .app-container {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 54px);
+    }
+
+    /* 左側縦並びナビゲーション */
+    nav.side-nav {
+      width: 76px;
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.75rem 0.25rem;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      width: 64px;
+      padding: 0.6rem 0.2rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-panel-hover);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    .nav-count {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 999px;
+      min-width: 15px;
+      text-align: center;
+    }
+
+    /* メインコンテンツエリア */
+    main {
+      flex: 1;
+      padding: 0.85rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 0.85rem;
+      height: 100%;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    /* ボタン共通 */
+    button, select, input[type="text"], input[type="password"], textarea {
+      font-family: inherit;
+      font-size: 0.82rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      padding: 0.4rem 0.65rem;
+    }
+
+    button {
+      background: var(--bg-panel);
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-panel-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #7dd3fc;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    button.tool-active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 戦術ボード画面レイアウト */
+    .board-workspace {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 0.85rem;
+      align-items: start;
+    }
+
+    .canvas-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background: #064e3b;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #047857;
+      touch-action: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas#tacticsCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    /* 縦向き表示時のキャンバス最大高さ制御（スマホで見やすく収める） */
+    .canvas-wrapper.vertical-mode canvas#tacticsCanvas {
+      width: auto;
+      max-width: 100%;
+      max-height: 74vh;
+    }
+
+    /* コマ送りコントロール */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-main);
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .step-pills {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .step-pill {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      border-radius: 5px;
+    }
+
+    .step-pill.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    /* 右側コントロールパネル */
+    .side-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .panel-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .piece-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 戦術ライブラリ一覧 */
+    .tactics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .tactic-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .tactic-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .tactic-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .tactic-tag {
+      font-size: 0.7rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .tactic-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .tactic-memo {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: var(--bg-main);
+      padding: 0.5rem;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      min-height: 2.6rem;
+    }
+
+    .tactic-actions {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 0.3rem;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* トースト通知 */
+    #toast {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    /* レスポンシブ調整（スマホ・タブレット） */
+    @media (max-width: 920px) {
+      .board-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        flex-direction: column;
+      }
+      nav.side-nav {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-around;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.35rem;
+      }
+      .nav-btn {
+        flex-direction: row;
+        width: auto;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.75rem;
+      }
+      .nav-count {
+        position: static;
+      }
+      main {
+        padding: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">FREAKS</span>
+      <h1>Ultimate Tactics Board</h1>
+    </div>
+    <div class="user-status">
+      <div class="status-pill" title="Cloudflare KV 同期ステータス">
+        <span id="syncDot" class="sync-dot"></span>
+        <span id="syncStatusText">同期確認中...</span>
+      </div>
+      <div class="status-pill">
+        <span>操作:</span>
+        <strong id="currentUserName">ゲスト</strong>
+        <span id="adminBadge" class="admin-badge" style="display:none;">ADMIN</span>
+      </div>
+      <button onclick="openLoginModal()">ログイン / 切替</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- 左側縦並びナビゲーション -->
+    <nav class="side-nav">
+      <button class="nav-btn active" data-tab="boardView" onclick="switchTab('boardView', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="3" y1="15" x2="21" y2="15"/>
+          <circle cx="9" cy="12" r="1.5"/>
+          <path d="M14 12l3-2m0 0v3m0-3h-3"/>
+        </svg>
+        <span>ボード</span>
+      </button>
+      <button class="nav-btn" data-tab="libraryView" onclick="switchTab('libraryView', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>戦術集</span>
+        <span id="tacticCountBadge" class="nav-count">0</span>
+      </button>
+      <button class="nav-btn" data-tab="dataView" onclick="switchTab('dataView', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/>
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        <span>データ</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- 1. 戦術ボードビュー -->
+      <section id="boardView" class="view-section active">
+        <div class="board-workspace">
+          <!-- 左側：コートキャンバス＆描画ツール -->
+          <div class="canvas-card">
+            <div class="toolbar-row">
+              <div class="tool-group">
+                <button id="toolMove" class="tool-active" onclick="setTool('move')">✋ 移動</button>
+                <button id="toolRun" onclick="setTool('run')">↗️ ラン(実線)</button>
+                <button id="toolPass" onclick="setTool('pass')">⇢ パス(破線)</button>
+                <button id="toolPen" onclick="setTool('pen')">✏️ ペン</button>
+                <button onclick="undoStroke()">↩️ 1本戻す</button>
+                <button onclick="clearStrokes()">🧹 線クリア</button>
+              </div>
+              <div class="tool-group">
+                <select id="orientationSelect" onchange="changeOrientation(this.value)" title="コートの向き">
+                  <option value="auto">自動(スマホ縦/PC横)</option>
+                  <option value="vertical">縦コート(上へ攻める)</option>
+                  <option value="horizontal">横コート(右へ攻める)</option>
+                </select>
+                <select id="courtModeSelect" onchange="changeCourtMode(this.value)">
+                  <option value="full">フルコート (100m)</option>
+                  <option value="half">ハーフコート (攻防拡大)</option>
+                </select>
+                <button onclick="exportBoardPng()">📷 画像保存</button>
+              </div>
+            </div>
+
+            <div id="canvasWrapper" class="canvas-wrapper">
+              <canvas id="tacticsCanvas" width="900" height="360"></canvas>
+            </div>
+
+            <!-- コマ送り（アニメーションステップ） -->
+            <div class="step-bar">
+              <div class="step-pills" id="stepPillsContainer"></div>
+              <div class="tool-group">
+                <button onclick="addStep()">＋ コマ追加</button>
+                <button onclick="deleteCurrentStep()">コマ削除</button>
+                <button id="playAnimBtn" class="primary" onclick="togglePlayAnimation()">▶ 再生</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：プリセット・パーツ追加・戦術保存 -->
+          <div class="side-controls">
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>フォーメーション初期配置</span>
+                <label style="font-size:0.72rem; color:var(--text-muted); display:flex; align-items:center; gap:0.25rem; cursor:pointer;">
+                  <input type="checkbox" id="toggleNumbers" checked onchange="render()" /> 背番号(QB-6)
+                </label>
+              </div>
+              <div class="preset-grid">
+                <button onclick="applyPreset('vertical')">縦スタック</button>
+                <button onclick="applyPreset('horizontal')">ホリゾンタル(ホラ)</button>
+                <button onclick="applyPreset('split32')">3-2スプリット</button>
+                <button onclick="applyPreset('zoneCup')">ゾーンDF(カップ)</button>
+                <button onclick="applyPreset('pullSet')">プル陣形</button>
+                <button onclick="applyPreset('resetAll')">初期位置リセット</button>
+              </div>
+              <div class="piece-legend">
+                <span class="legend-item"><i class="dot" style="background:var(--offense)"></i>OF(青)</span>
+                <span class="legend-item"><i class="dot" style="background:var(--defense)"></i>DF(赤)</span>
+                <span class="legend-item"><i class="dot" style="background:var(--disc)"></i>ディスク</span>
+                <span class="legend-item"><i class="dot" style="background:var(--cone)"></i>コーン</span>
+              </div>
+              <div class="tool-group">
+                <button onclick="addExtraPiece('cone')" style="flex:1;">＋ コーン追加</button>
+                <button onclick="removeCones()" style="flex:1;">コーン消去</button>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>チーム全員に共有・保存</span>
+              </div>
+              <div class="form-group">
+                <label>戦術タイトル</label>
+                <input type="text" id="tacticTitleInput" placeholder="例: ホラ展開からのサイドシュート" />
+              </div>
+              <div class="form-group">
+                <label>カテゴリ</label>
+                <select id="tacticCategoryInput">
+                  <option value="オフェンスセット">オフェンスセット</option>
+                  <option value="エンドゾーン攻防">エンドゾーン攻防</option>
+                  <option value="ディフェンス / ゾーン">ディフェンス / ゾーン</option>
+                  <option value="プル・セットプレー">プル・セットプレー</option>
+                  <option value="練習ドリル">練習ドリル</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>狙い・ポイントメモ</label>
+                <textarea id="tacticMemoInput" rows="3" placeholder="例: ミドル2枚目が裏へ抜けたスペースに3枚目がインカット"></textarea>
+              </div>
+              <button id="saveTacticBtn" class="primary" onclick="saveCurrentTactic()">☁️ クラウドに保存して全員に共有</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 戦術集（ライブラリ）ビュー -->
+      <section id="libraryView" class="view-section">
+        <div class="panel-box">
+          <div class="toolbar-row">
+            <div class="tool-group">
+              <h2 style="font-size:1rem;">チーム共有戦術集</h2>
+              <select id="filterCategory" onchange="renderLibrary()">
+                <option value="ALL">すべてのカテゴリ</option>
+                <option value="オフェンスセット">オフェンスセット</option>
+                <option value="エンドゾーン攻防">エンドゾーン攻防</option>
+                <option value="ディフェンス / ゾーン">ディフェンス / ゾーン</option>
+                <option value="プル・セットプレー">プル・セットプレー</option>
+                <option value="練習ドリル">練習ドリル</option>
+              </select>
+              <button onclick="fetchTacticsFromCloud(true)">🔄 最新に更新</button>
+            </div>
+            <input type="text" id="searchTacticInput" placeholder="タイトル・作成者で検索..." oninput="renderLibrary()" style="min-width:200px;" />
+          </div>
+        </div>
+
+        <div id="tacticsListContainer" class="tactics-grid"></div>
+      </section>
+
+      <!-- 3. データ管理・管理者設定ビュー -->
+      <section id="dataView" class="view-section">
+        <div class="panel-box" style="max-width:640px;">
+          <div class="panel-title"><span>データのバックアップ・一括復元（JSON）</span></div>
+          <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+            戦術集は Cloudflare KV に保存され、URLを開いた部員全員に自動共有されます。念のためのローカルバックアップや、過去のJSONファイルからの一括取り込み（クラウドへ自動反映）も行えます。
+          </p>
+          <div class="tool-group">
+            <button class="primary" onclick="exportJsonData()">📤 JSONファイルを書き出し</button>
+            <label style="background:var(--bg-panel); border:1px solid var(--border); padding:0.4rem 0.75rem; border-radius:6px; cursor:pointer; font-size:0.82rem; font-weight:600;">
+              📥 JSONを読み込んでクラウドへ追加
+              <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importJsonData(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-box" style="max-width:640px;">
+          <div class="panel-title"><span>管理者専用メニュー</span></div>
+          <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+            管理者ログイン時のみ実行できます。クラウド上の全戦術データをリセットします。
+          </p>
+          <div id="adminControlsArea">
+            <p style="font-size:0.8rem; color:#fca5a5;">※現在一般ユーザーモードです。ヘッダーの「ログイン / 切替」から管理者パスコードを入力してください。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ログインモーダル -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size:1rem; color:var(--accent);">プレイヤー / 管理者ログイン</h3>
+      <div class="form-group">
+        <label>プレイヤー名（表示・作成者記録用）</label>
+        <input type="text" id="loginNameInput" placeholder="背番号など" />
+      </div>
+      <div class="form-group">
+        <label>パスコード（一般は空欄可 / 管理者は専用コード）</label>
+        <input type="password" id="loginPassInput" placeholder="管理者コードを入力すると管理モード有効" />
+      </div>
+      <div class="tool-group" style="justify-content:flex-end; margin-top:0.4rem;">
+        <button onclick="closeLoginModal()">キャンセル</button>
+        <button class="primary" onclick="submitLogin()">設定する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">通知メッセージ</div>
+
+  <script>
+    /*****************************************************************
+     * 1. 定数・状態管理（Cloudflare KV API + localStorageキャッシュ）
+     *****************************************************************/
+    const API_ENDPOINT = '/api/tactics';
+
+    const STORAGE_KEYS = {
+      TACTICS_CACHE: 'freaks_tactics_board_v2_cache',
+      USER: 'freaks_tactics_board_v2_user',
+      DRAFT: 'freaks_tactics_board_v2_draft'
+    };
+
+    const ADMIN_PASSCODE = 'freaks2026';
+
+    // プレイヤー表示ラベル（QB と 1〜6）
+    const PLAYER_LABELS = ['QB', '1', '2', '3', '4', '5', '6'];
+
+    let currentUser = {
+      name: 'ゲスト',
+      isAdmin: false,
+      passcode: ''
+    };
+
+    let sharedTactics = [];
+    let isCloudConnected = false;
+
+    // 論理座標系は常に横コート基準（900 x 360: 左→右攻め）
+    // 縦向き表示時は描画・タッチ判定時のみ 360 x 900（下→上攻め）へ90度回転変換する
+    const LOGICAL_W = 900;
+    const LOGICAL_H = 360;
+
+    let courtMode = 'full';       // 'full' | 'half'
+    let orientationPref = 'auto'; // 'auto' | 'vertical' | 'horizontal'
+    let currentTool = 'move';
+
+    let steps = [];
+    let currentStepIndex = 0;
+
+    let draggingPiece = null;
+    let dragOffset = { x: 0, y: 0 };
+    let isDrawing = false;
+    let currentStroke = null;
+
+    let isPlaying = false;
+    let animFrameId = null;
+    let animProgress = 0;
+    let animFromStep = 0;
+
+    const canvas = document.getElementById('tacticsCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    /*****************************************************************
+     * 2. 縦・横表示判定とキャンバス解像度同期
+     *****************************************************************/
+    function isVerticalLayout() {
+      if (orientationPref === 'vertical') return true;
+      if (orientationPref === 'horizontal') return false;
+      // auto: 画面幅768px未満（スマホ縦持ち等）なら縦コート
+      return window.innerWidth < 768;
+    }
+
+    function syncCanvasDimensions() {
+      const vertical = isVerticalLayout();
+      const targetW = vertical ? LOGICAL_H : LOGICAL_W;
+      const targetH = vertical ? LOGICAL_W : LOGICAL_H;
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      if (vertical) {
+        canvasWrapper.classList.add('vertical-mode');
+      } else {
+        canvasWrapper.classList.remove('vertical-mode');
+      }
+    }
+
+    function changeOrientation(val) {
+      orientationPref = val;
+      syncCanvasDimensions();
+      render();
+    }
+
+    window.addEventListener('resize', () => {
+      if (orientationPref === 'auto') {
+        syncCanvasDimensions();
+        render();
+      }
+    });
+
+    /*****************************************************************
+     * 3. ユーティリティ（JST日時・トースト・同期表示）
+     *****************************************************************/
+    function getJstNowString() {
+      const now = new Date();
+      const jst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+      const y = jst.getFullYear();
+      const m = String(jst.getMonth() + 1).padStart(2, '0');
+      const d = String(jst.getDate()).padStart(2, '0');
+      const hh = String(jst.getHours()).padStart(2, '0');
+      const mm = String(jst.getMinutes()).padStart(2, '0');
+      return `${y}/${m}/${d} ${hh}:${mm}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      dot.className = `sync-dot ${state}`;
+      label.textContent = text;
+    }
+
+    function updateTacticCountBadge() {
+      document.getElementById('tacticCountBadge').textContent = sharedTactics.length;
+    }
+
+    /*****************************************************************
+     * 4. Cloudflare KV API 通信ロジック
+     *****************************************************************/
+    async function fetchTacticsFromCloud(showNotify = false) {
+      setSyncStatus('syncing', '同期中...');
+      try {
+        const res = await fetch(API_ENDPOINT, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (Array.isArray(data.tactics)) {
+          sharedTactics = data.tactics;
+          localStorage.setItem(STORAGE_KEYS.TACTICS_CACHE, JSON.stringify(sharedTactics));
+          isCloudConnected = true;
+          setSyncStatus('online', '全員と同期中');
+          updateTacticCountBadge();
+          renderLibrary();
+          if (showNotify) showToast('最新の戦術リストを取得しました');
+        }
+      } catch (err) {
+        isCloudConnected = false;
+        setSyncStatus('offline', 'ローカル保存');
+        try {
+          sharedTactics = JSON.parse(localStorage.getItem(STORAGE_KEYS.TACTICS_CACHE)) || [];
+        } catch {
+          sharedTactics = [];
+        }
+        updateTacticCountBadge();
+        renderLibrary();
+        if (showNotify) showToast('クラウド未接続のためローカルデータを表示しています');
+      }
+    }
+
+    async function postTacticsAction(payload) {
+      setSyncStatus('syncing', '保存中...');
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        if (Array.isArray(data.tactics)) {
+          sharedTactics = data.tactics;
+          localStorage.setItem(STORAGE_KEYS.TACTICS_CACHE, JSON.stringify(sharedTactics));
+          isCloudConnected = true;
+          setSyncStatus('online', '全員と同期中');
+          updateTacticCountBadge();
+          renderLibrary();
+        }
+        return { ok: true, data };
+      } catch (err) {
+        setSyncStatus('offline', 'ローカル保存');
+        return { ok: false, error: err.message };
+      }
+    }
+
+    /*****************************************************************
+     * 5. 初期配置・フォーメーションプリセット（QB〜6表記）
+     *****************************************************************/
+    function createDefaultPieces() {
+      const pieces = [];
+      PLAYER_LABELS.forEach((lbl, idx) => {
+        const i = idx + 1;
+        pieces.push({ id: `of_${i}`, type: 'offense', num: lbl, x: 220 + i * 35, y: 120 });
+      });
+      PLAYER_LABELS.forEach((lbl, idx) => {
+        const i = idx + 1;
+        pieces.push({ id: `df_${i}`, type: 'defense', num: lbl, x: 220 + i * 35, y: 240 });
+      });
+      pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 235, y: 180 });
+      return pieces;
+    }
+
+    function applyPreset(presetName) {
+      stopAnimation();
+      const pieces = [];
+      const setPlayer = (type, num, x, y) => {
+        pieces.push({
+          id: `${type}_${num}`,
+          type,
+          num: PLAYER_LABELS[num - 1] || String(num),
+          x,
+          y
+        });
+      };
+
+      if (presetName === 'resetAll') {
+        steps = [{ pieces: createDefaultPieces(), strokes: [] }];
+        currentStepIndex = 0;
+        renderStepPills();
+        render();
+        saveDraft();
+        showToast('初期配置にリセットしました');
+        return;
+      }
+
+      if (presetName === 'vertical') {
+        setPlayer('offense', 1, 250, 180); // QB
+        setPlayer('offense', 2, 240, 270); // 1
+        setPlayer('offense', 3, 380, 180); // 2
+        setPlayer('offense', 4, 435, 180); // 3
+        setPlayer('offense', 5, 490, 180); // 4
+        setPlayer('offense', 6, 545, 180); // 5
+        setPlayer('offense', 7, 600, 180); // 6
+
+        setPlayer('defense', 1, 265, 168);
+        setPlayer('defense', 2, 255, 255);
+        setPlayer('defense', 3, 385, 162);
+        setPlayer('defense', 4, 440, 162);
+        setPlayer('defense', 5, 495, 162);
+        setPlayer('defense', 6, 550, 162);
+        setPlayer('defense', 7, 605, 162);
+
+        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 268, y: 185 });
+      } else if (presetName === 'horizontal') {
+        setPlayer('offense', 1, 260, 180); // QB（センターハンドラー）
+        setPlayer('offense', 2, 270, 90);  // 1
+        setPlayer('offense', 3, 270, 270); // 2
+        setPlayer('offense', 4, 460, 65);  // 3
+        setPlayer('offense', 5, 460, 140); // 4
+        setPlayer('offense', 6, 460, 220); // 5
+        setPlayer('offense', 7, 460, 295); // 6
+
+        setPlayer('defense', 1, 275, 168);
+        setPlayer('defense', 2, 285, 85);
+        setPlayer('defense', 3, 285, 265);
+        setPlayer('defense', 4, 475, 65);
+        setPlayer('defense', 5, 475, 140);
+        setPlayer('defense', 6, 475, 220);
+        setPlayer('defense', 7, 475, 295);
+
+        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 278, y: 185 });
+      } else if (presetName === 'split32') {
+        // 手書き図準拠の3-2スプリットスタック（縦表示で上攻め・横表示で右攻め）
+        setPlayer('offense', 1, 310, 210); // QB（ディスク保持ハンドラー）
+        setPlayer('offense', 2, 265, 130); // 1（ダンプハンドラー）
+        setPlayer('offense', 3, 475, 85);  // 2（左スタック前）
+        setPlayer('offense', 4, 525, 80);  // 3（左スタック中）
+        setPlayer('offense', 5, 575, 85);  // 4（左スタック奥）
+        setPlayer('offense', 6, 425, 210); // 5（右サイド前）
+        setPlayer('offense', 7, 465, 285); // 6（右サイド奥）
+
+        setPlayer('defense', 1, 325, 200);
+        setPlayer('defense', 2, 280, 120);
+        setPlayer('defense', 3, 490, 95);
+        setPlayer('defense', 4, 540, 90);
+        setPlayer('defense', 5, 590, 95);
+        setPlayer('defense', 6, 440, 200);
+        setPlayer('defense', 7, 480, 275);
+
+        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 326, y: 215 });
+      } else if (presetName === 'zoneCup') {
+        setPlayer('offense', 1, 240, 180); // QB
+        setPlayer('offense', 2, 250, 95);  // 1
+        setPlayer('offense', 3, 250, 265); // 2
+        setPlayer('offense', 4, 430, 75);  // 3
+        setPlayer('offense', 5, 430, 145); // 4
+        setPlayer('offense', 6, 430, 215); // 5
+        setPlayer('offense', 7, 430, 285); // 6
+
+        setPlayer('defense', 1, 265, 175);
+        setPlayer('defense', 2, 280, 130);
+        setPlayer('defense', 3, 280, 225);
+        setPlayer('defense', 4, 390, 80);
+        setPlayer('defense', 5, 410, 180);
+        setPlayer('defense', 6, 390, 280);
+        setPlayer('defense', 7, 610, 180);
+
+        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 256, y: 184 });
+      } else if (presetName === 'pullSet') {
+        for (let i = 1; i <= 7; i++) {
+          const y = 45 + (i - 1) * 45;
+          setPlayer('defense', i, 162, y);
+          setPlayer('offense', i, 738, y);
+        }
+        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 174, y: 180 });
+      }
+
+      steps[currentStepIndex].pieces = pieces;
+      render();
+      saveDraft();
+      showToast('フォーメーションを配置しました');
+    }
+
+    function addExtraPiece(type) {
+      const step = steps[currentStepIndex];
+      const count = step.pieces.filter(p => p.type === type).length + 1;
+      step.pieces.push({
+        id: `${type}_${Date.now()}`,
+        type,
+        num: count,
+        x: LOGICAL_W / 2 + (Math.random() * 40 - 20),
+        y: LOGICAL_H / 2 + (Math.random() * 40 - 20)
+      });
+      render();
+      saveDraft();
+    }
+
+    function removeCones() {
+      steps.forEach(s => {
+        s.pieces = s.pieces.filter(p => p.type !== 'cone');
+      });
+      render();
+      saveDraft();
+      showToast('コーンを消去しました');
+    }
+
+    /*****************************************************************
+     * 6. 座標変換（論理横座標 ⇔ 表示座標：縦コート・ハーフコート対応）
+     *****************************************************************/
+    function changeCourtMode(mode) {
+      courtMode = mode;
+      render();
+    }
+
+    function toDisplayCoords(lx, ly) {
+      let hx = lx;
+      let hy = ly;
+      if (courtMode === 'half') {
+        hx = (lx - LOGICAL_W * 0.45) * 1.818;
+      }
+
+      if (isVerticalLayout()) {
+        return {
+          x: hy,
+          y: LOGICAL_W - hx
+        };
+      }
+      return { x: hx, y: hy };
+    }
+
+    function toLogicalCoords(dispX, dispY) {
+      let hx = dispX;
+      let hy = dispY;
+      if (isVerticalLayout()) {
+        hx = LOGICAL_W - dispY;
+        hy = dispX;
+      }
+
+      if (courtMode === 'half') {
+        return {
+          x: hx / 1.818 + LOGICAL_W * 0.45,
+          y: hy
+        };
+      }
+      return { x: hx, y: hy };
+    }
+
+    /*****************************************************************
+     * 7. 描画ロジック（コート・線・矢印・プレイヤー）
+     *****************************************************************/
+    function drawCourt() {
+      const vertical = isVerticalLayout();
+      ctx.save();
+
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (vertical) {
+        ctx.translate(0, LOGICAL_W);
+        ctx.rotate(-Math.PI / 2);
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+      const stripeW = 45;
+      for (let x = 0; x < LOGICAL_W; x += stripeW * 2) {
+        ctx.fillRect(x, 0, stripeW, LOGICAL_H);
+      }
+
+      if (courtMode === 'half') {
+        ctx.translate(-LOGICAL_W * 0.45, 0);
+        ctx.scale(1.818, 1);
+      }
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(10, 10, LOGICAL_W - 20, LOGICAL_H - 20);
+
+      const ezLeft = 10 + (LOGICAL_W - 20) * 0.18;
+      const ezRight = LOGICAL_W - 10 - (LOGICAL_W - 20) * 0.18;
+
+      ctx.beginPath();
+      ctx.moveTo(ezLeft, 10);
+      ctx.lineTo(ezLeft, LOGICAL_H - 10);
+      ctx.moveTo(ezRight, 10);
+      ctx.lineTo(ezRight, LOGICAL_H - 10);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fillRect(10, 10, ezLeft - 10, LOGICAL_H - 20);
+      ctx.fillRect(ezRight, 10, (LOGICAL_W - 10) - ezRight, LOGICAL_H - 20);
+
+      const fieldLen = ezRight - ezLeft;
+      const brickOffset = fieldLen * (20 / 64);
+      const midY = LOGICAL_H / 2;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 2;
+      [ezLeft + brickOffset, ezRight - brickOffset].forEach(bx => {
+        ctx.beginPath();
+        ctx.moveTo(bx - 6, midY - 6);
+        ctx.lineTo(bx + 6, midY + 6);
+        ctx.moveTo(bx + 6, midY - 6);
+        ctx.lineTo(bx - 6, midY + 6);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,0.24)';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (vertical) {
+        ctx.save();
+        ctx.translate((10 + ezLeft) / 2, LOGICAL_H / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillText('DEFEND EZ', 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate((ezRight + LOGICAL_W - 10) / 2, LOGICAL_H / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillText('↑ ATTACK EZ ↑', 0, 0);
+        ctx.restore();
+      } else {
+        ctx.fillText('DEFEND EZ', (10 + ezLeft) / 2, LOGICAL_H / 2);
+        ctx.fillText('ATTACK EZ →', (ezRight + LOGICAL_W - 10) / 2, LOGICAL_H / 2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawArrowHead(fromX, fromY, toX, toY, color) {
+      const headLen = 11;
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStrokes(strokesList) {
+      strokesList.forEach(st => {
+        if (!st.points || st.points.length < 2) return;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (st.tool === 'pass') {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([7, 6]);
+        } else if (st.tool === 'run') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([]);
+        }
+
+        ctx.beginPath();
+        const p0 = toDisplayCoords(st.points[0].x, st.points[0].y);
+        ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < st.points.length; i++) {
+          const pt = toDisplayCoords(st.points[i].x, st.points[i].y);
+          ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        if (st.tool === 'run' || st.tool === 'pass') {
+          const last = toDisplayCoords(st.points[st.points.length - 1].x, st.points[st.points.length - 1].y);
+          const prevIdx = Math.max(0, st.points.length - 4);
+          const prev = toDisplayCoords(st.points[prevIdx].x, st.points[prevIdx].y);
+          if (Math.hypot(last.x - prev.x, last.y - prev.y) > 4) {
+            drawArrowHead(prev.x, prev.y, last.x, last.y, st.tool === 'pass' ? '#facc15' : '#38bdf8');
+          }
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawPieces(piecesList) {
+      const showNums = document.getElementById('toggleNumbers').checked;
+
+      piecesList.forEach(p => {
+        const pos = toDisplayCoords(p.x, p.y);
+        ctx.save();
+
+        if (p.type === 'disc') {
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (p.type === 'cone') {
+          ctx.fillStyle = '#fb923c';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pos.x, pos.y - 10);
+          ctx.lineTo(pos.x + 9, pos.y + 8);
+          ctx.lineTo(pos.x - 9, pos.y + 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          const radius = 14;
+          const labelStr = String(p.num || '');
+          ctx.fillStyle = p.type === 'offense' ? '#0284c7' : '#e11d48';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (showNums && labelStr) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = labelStr.length >= 2 ? 'bold 10px sans-serif' : 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelStr, pos.x, pos.y + 0.5);
+          }
+        }
+        ctx.restore();
+      });
+    }
+
+    function render() {
+      syncCanvasDimensions();
+      drawCourt();
+
+      if (isPlaying && steps.length > 1) {
+        const sA = steps[animFromStep];
+        const sB = steps[(animFromStep + 1) % steps.length];
+        drawStrokes(sA.strokes);
+
+        const interpPieces = sA.pieces.map(pA => {
+          const pB = sB.pieces.find(item => item.id === pA.id) || pA;
+          return {
+            ...pA,
+            x: pA.x + (pB.x - pA.x) * animProgress,
+            y: pA.y + (pB.y - pA.y) * animProgress
+          };
+        });
+        drawPieces(interpPieces);
+      } else {
+        const currentStep = steps[currentStepIndex];
+        if (!currentStep) return;
+        drawStrokes(currentStep.strokes);
+        if (isDrawing && currentStroke) {
+          drawStrokes([currentStroke]);
+        }
+        drawPieces(currentStep.pieces);
+      }
+    }
+
+    /*****************************************************************
+     * 8. マウス / タッチ操作ハンドラ
+     *****************************************************************/
+    function getPointerLogicalPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const dispX = (clientX - rect.left) * scaleX;
+      const dispY = (clientY - rect.top) * scaleY;
+      return toLogicalCoords(dispX, dispY);
+    }
+
+    function findHitPiece(logicalPos) {
+      const pieces = steps[currentStepIndex].pieces;
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const p = pieces[i];
+        const hitR = p.type === 'disc' ? 16 : 20;
+        if (Math.hypot(p.x - logicalPos.x, p.y - logicalPos.y) <= hitR) {
+          return p;
+        }
+      }
+      return null;
+    }
+
+    function onPointerDown(evt) {
+      if (isPlaying) return;
+      const pos = getPointerLogicalPos(evt);
+      const hit = findHitPiece(pos);
+      if (currentTool === 'move' || hit) {
+        if (hit) {
+          draggingPiece = hit;
+          dragOffset = { x: pos.x - hit.x, y: pos.y - hit.y };
+          render();
+          return;
+        }
+      }
+
+      if (currentTool !== 'move') {
+        isDrawing = true;
+        currentStroke = { tool: currentTool, points: [pos] };
+        render();
+      }
+    }
+
+    function onPointerMove(evt) {
+      if (isPlaying) return;
+      if (!draggingPiece && !isDrawing) return;
+      evt.preventDefault();
+      const pos = getPointerLogicalPos(evt);
+
+      if (draggingPiece) {
+        draggingPiece.x = Math.max(10, Math.min(LOGICAL_W - 10, pos.x - dragOffset.x));
+        draggingPiece.y = Math.max(10, Math.min(LOGICAL_H - 10, pos.y - dragOffset.y));
+        render();
+      } else if (isDrawing && currentStroke) {
+        currentStroke.points.push(pos);
+        render();
+      }
+    }
+
+    function onPointerUp() {
+      if (draggingPiece) {
+        draggingPiece = null;
+        saveDraft();
+      }
+      if (isDrawing && currentStroke) {
+        if (currentStroke.points.length > 1) {
+          steps[currentStepIndex].strokes.push(currentStroke);
+          saveDraft();
+        }
+        isDrawing = false;
+        currentStroke = null;
+        render();
+      }
+    }
+
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    canvas.addEventListener('touchmove', onPointerMove, { passive: false });
+    canvas.addEventListener('touchend', onPointerUp);
+
+    /*****************************************************************
+     * 9. ツール切替・コマ送り（ステップアニメーション）
+     *****************************************************************/
+    function setTool(tool) {
+      currentTool = tool;
+      ['toolMove', 'toolRun', 'toolPass', 'toolPen'].forEach(id => {
+        document.getElementById(id).classList.remove('tool-active');
+      });
+      const map = { move: 'toolMove', run: 'toolRun', pass: 'toolPass', pen: 'toolPen' };
+      document.getElementById(map[tool]).classList.add('tool-active');
+    }
+
+    function undoStroke() {
+      const s = steps[currentStepIndex];
+      if (s.strokes.length > 0) {
+        s.strokes.pop();
+        render();
+        saveDraft();
+      }
+    }
+
+    function clearStrokes() {
+      steps[currentStepIndex].strokes = [];
+      render();
+      saveDraft();
+      showToast('描画線をクリアしました');
+    }
+
+    function renderStepPills() {
+      const container = document.getElementById('stepPillsContainer');
+      container.innerHTML = '';
+      steps.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `step-pill ${idx === currentStepIndex ? 'active' : ''}`;
+        btn.textContent = `コマ ${idx + 1}`;
+        btn.onclick = () => {
+          stopAnimation();
+          currentStepIndex = idx;
+          renderStepPills();
+          render();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function addStep() {
+      stopAnimation();
+      const clonedPieces = deepClone(steps[currentStepIndex].pieces);
+      steps.splice(currentStepIndex + 1, 0, {
+        pieces: clonedPieces,
+        strokes: []
+      });
+      currentStepIndex++;
+      renderStepPills();
+      render();
+      saveDraft();
+      showToast(`コマ ${currentStepIndex + 1} を追加しました`);
+    }
+
+    function deleteCurrentStep() {
+      if (steps.length <= 1) {
+        showToast('コマ1は削除できません');
+        return;
+      }
+      stopAnimation();
+      steps.splice(currentStepIndex, 1);
+      currentStepIndex = Math.max(0, currentStepIndex - 1);
+      renderStepPills();
+      render();
+      saveDraft();
+    }
+
+    function togglePlayAnimation() {
+      if (steps.length < 2) {
+        showToast('「＋ コマ追加」で2コマ以上作ると再生できます');
+        return;
+      }
+      if (isPlaying) {
+        stopAnimation();
+      } else {
+        isPlaying = true;
+        animFromStep = 0;
+        animProgress = 0;
+        document.getElementById('playAnimBtn').textContent = '⏹ 停止';
+        runAnimationLoop();
+      }
+    }
+
+    function stopAnimation() {
+      isPlaying = false;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      document.getElementById('playAnimBtn').textContent = '▶ 再生';
+      render();
+    }
+
+    function runAnimationLoop() {
+      if (!isPlaying) return;
+      animProgress += 0.016;
+      if (animProgress >= 1) {
+        animProgress = 0;
+        animFromStep++;
+        if (animFromStep >= steps.length - 1) {
+          currentStepIndex = steps.length - 1;
+          renderStepPills();
+          stopAnimation();
+          return;
+        }
+      }
+      render();
+      animFrameId = requestAnimationFrame(runAnimationLoop);
+    }
+
+    /*****************************************************************
+     * 10. 戦術の保存・読み込み・削除・JSON管理（KV連携）
+     *****************************************************************/
+    function saveDraft() {
+      localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify({
+        steps,
+        currentStepIndex
+      }));
+    }
+
+    function loadDraft() {
+      // 起動時は必ずフルコートから開始する
+      courtMode = 'full';
+      document.getElementById('courtModeSelect').value = 'full';
+
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFT));
+        if (raw && Array.isArray(raw.steps) && raw.steps.length > 0) {
+          steps = raw.steps;
+          currentStepIndex = Math.min(raw.currentStepIndex || 0, steps.length - 1);
+          return;
+        }
+      } catch {}
+      steps = [{ pieces: createDefaultPieces(), strokes: [] }];
+      currentStepIndex = 0;
+    }
+
+    async function saveCurrentTactic() {
+      const title = document.getElementById('tacticTitleInput').value.trim();
+      if (!title) {
+        showToast('戦術タイトルを入力してください');
+        return;
+      }
+      const category = document.getElementById('tacticCategoryInput').value;
+      const memo = document.getElementById('tacticMemoInput').value.trim();
+
+      const newTactic = {
+        id: `tac_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        category,
+        memo,
+        author: currentUser.name,
+        createdAt: getJstNowString(),
+        courtMode,
+        steps: deepClone(steps)
+      };
+
+      const btn = document.getElementById('saveTacticBtn');
+      btn.disabled = true;
+
+      const res = await postTacticsAction({
+        action: 'add',
+        tactic: newTactic
+      });
+
+      btn.disabled = false;
+
+      if (res.ok) {
+        document.getElementById('tacticTitleInput').value = '';
+        document.getElementById('tacticMemoInput').value = '';
+        showToast(`「${title}」をクラウドに保存しました（全員に共有されます）`);
+      } else {
+        sharedTactics.unshift(newTactic);
+        localStorage.setItem(STORAGE_KEYS.TACTICS_CACHE, JSON.stringify(sharedTactics));
+        updateTacticCountBadge();
+        renderLibrary();
+        document.getElementById('tacticTitleInput').value = '';
+        document.getElementById('tacticMemoInput').value = '';
+        showToast('ローカルに保存しました（Cloudflare KV接続後に自動共有されます）');
+      }
+    }
+
+    function loadTacticToBoard(id) {
+      const target = sharedTactics.find(t => t.id === id);
+      if (!target) return;
+      stopAnimation();
+      courtMode = target.courtMode || 'full';
+      document.getElementById('courtModeSelect').value = courtMode;
+      steps = deepClone(target.steps);
+      currentStepIndex = 0;
+      renderStepPills();
+      render();
+      saveDraft();
+      switchTab('boardView', document.querySelector('[data-tab="boardView"]'));
+      showToast(`「${target.title}」をボードに読み込みました`);
+    }
+
+    async function deleteTactic(id) {
+      const target = sharedTactics.find(t => t.id === id);
+      if (!target) return;
+
+      if (!currentUser.isAdmin && target.author !== currentUser.name) {
+        showToast('他のメンバーが作成した戦術の削除は管理者モードが必要です');
+        return;
+      }
+
+      if (!confirm(`戦術「${target.title}」を全員の戦術集から削除しますか？`)) return;
+
+      const res = await postTacticsAction({
+        action: 'delete',
+        id,
+        author: currentUser.name,
+        passcode: currentUser.passcode
+      });
+
+      if (res.ok) {
+        showToast('クラウドから削除しました');
+      } else if (res.error === 'Permission denied') {
+        showToast('削除権限がありません');
+      } else {
+        sharedTactics = sharedTactics.filter(t => t.id !== id);
+        localStorage.setItem(STORAGE_KEYS.TACTICS_CACHE, JSON.stringify(sharedTactics));
+        updateTacticCountBadge();
+        renderLibrary();
+        showToast('ローカルから削除しました');
+      }
+    }
+
+    function renderLibrary() {
+      const container = document.getElementById('tacticsListContainer');
+      const filterCat = document.getElementById('filterCategory').value;
+      const keyword = document.getElementById('searchTacticInput').value.trim().toLowerCase();
+
+      const filtered = sharedTactics.filter(t => {
+        const matchCat = filterCat === 'ALL' || t.category === filterCat;
+        const matchKey = !keyword ||
+          t.title.toLowerCase().includes(keyword) ||
+          (t.author && t.author.toLowerCase().includes(keyword)) ||
+          (t.memo && t.memo.toLowerCase().includes(keyword));
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="panel-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:2rem;">
+          保存された戦術がありません。ボード画面でフォーメーションを作成して保存してください。
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => `
+        <div class="tactic-card">
+          <div class="tactic-card-header">
+            <div class="tactic-title">${escapeHtml(t.title)}</div>
+            <span class="tactic-tag">${escapeHtml(t.category)}</span>
+          </div>
+          <div class="tactic-meta">
+            作成: ${escapeHtml(t.author || '不明')} ｜ ${escapeHtml(t.createdAt)} ｜ ${t.steps.length}コマ
+          </div>
+          <div class="tactic-memo">${escapeHtml(t.memo || '（メモなし）')}</div>
+          <div class="tactic-actions">
+            <button class="primary" style="flex:1;" onclick="loadTacticToBoard('${t.id}')">ボードで開く</button>
+            <button class="danger" onclick="deleteTactic('${t.id}')">削除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function exportBoardPng() {
+      const link = document.createElement('a');
+      const ts = getJstNowString().replace(/[\/:\s]/g, '');
+      link.download = `freaks_tactics_${ts}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('盤面画像をPNGで保存しました');
+    }
+
+    function exportJsonData() {
+      const data = {
+        app: 'FREAKS_TACTICS_BOARD',
+        exportedAt: getJstNowString(),
+        tactics: sharedTactics
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const ts = getJstNowString().replace(/[\/:\s]/g, '');
+      a.href = url;
+      a.download = `freaks_tactics_backup_${ts}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSONファイルを書き出しました');
+    }
+
+    function importJsonData(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.tactics)) {
+            throw new Error('Invalid format');
+          }
+          const res = await postTacticsAction({
+            action: 'merge',
+            tactics: parsed.tactics
+          });
+          if (res.ok) {
+            showToast(`${res.data.addedCount}件の戦術をクラウドへ追加しました`);
+          } else {
+            showToast('クラウド同期に失敗しました');
+          }
+        } catch {
+          showToast('JSONファイルの形式が正しくありません');
+        }
+        evt.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    /*****************************************************************
+     * 11. ナビゲーション・ログイン・管理者安全制御
+     *****************************************************************/
+    function switchTab(viewId, btnEl) {
+      stopAnimation();
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (viewId === 'libraryView') {
+        fetchTacticsFromCloud(false);
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginNameInput').value = currentUser.name === 'ゲスト' ? '' : currentUser.name;
+      document.getElementById('loginPassInput').value = currentUser.passcode || '';
+      document.getElementById('loginModal').classList.add('open');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.remove('open');
+    }
+
+    function submitLogin() {
+      const name = document.getElementById('loginNameInput').value.trim() || 'ゲスト';
+      const pass = document.getElementById('loginPassInput').value.trim();
+      const isAdmin = (pass === ADMIN_PASSCODE);
+
+      currentUser = { name, isAdmin, passcode: pass };
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(currentUser));
+      updateUserUi();
+      closeLoginModal();
+      showToast(isAdmin ? `${name}（管理者モード）でログインしました` : `${name} として設定しました`);
+    }
+
+    function updateUserUi() {
+      document.getElementById('currentUserName').textContent = currentUser.name;
+      document.getElementById('adminBadge').style.display = currentUser.isAdmin ? 'inline-block' : 'none';
+
+      const adminArea = document.getElementById('adminControlsArea');
+      if (currentUser.isAdmin) {
+        adminArea.innerHTML = `
+          <div class="tool-group">
+            <button class="danger" onclick="adminResetAllTactics()">⚠️ クラウド上の全戦術を初期化（全削除）</button>
+          </div>
+        `;
+      } else {
+        adminArea.innerHTML = `
+          <p style="font-size:0.8rem; color:#fca5a5;">※現在一般ユーザーモードです。ヘッダーの「ログイン / 切替」から管理者パスコードを入力してください。</p>
+        `;
+      }
+    }
+
+    async function adminResetAllTactics() {
+      if (!currentUser.isAdmin) return;
+      if (!confirm('【管理者操作】クラウド上に保存されているすべてのチーム戦術データを完全に削除しますか？\n（事前にJSON書き出しを推奨します）')) return;
+
+      const res = await postTacticsAction({
+        action: 'resetAll',
+        passcode: currentUser.passcode
+      });
+
+      if (res.ok) {
+        showToast('クラウド上のすべての戦術データを初期化しました');
+      } else {
+        showToast('初期化に失敗しました');
+      }
+    }
+
+    function loadUser() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER));
+        if (saved && saved.name) {
+          currentUser = saved;
+        }
+      } catch {}
+      updateUserUi();
+    }
+
+    // 初期化実行
+    loadUser();
+    loadDraft();
+    renderStepPills();
+    render();
+    fetchTacticsFromCloud(false);
+  </script>
+</body>
+</html>
