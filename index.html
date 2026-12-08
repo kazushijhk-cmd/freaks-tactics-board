@@ -669,10 +669,15 @@
           <div class="side-controls">
             <div class="panel-box">
               <div class="panel-title">
-                <span>フォーメーション初期配置</span>
-                <label style="font-size:0.72rem; color:var(--text-muted); display:flex; align-items:center; gap:0.25rem; cursor:pointer;">
-                  <input type="checkbox" id="toggleNumbers" checked onchange="render()" /> 背番号(QB-6)
-                </label>
+                <span>初期配置</span>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <label style="font-size:0.72rem; color:var(--text-muted); display:flex; align-items:center; gap:0.25rem; cursor:pointer;">
+                    <input type="checkbox" id="toggleOffenseOnly" onchange="render()" /> OFのみ
+                  </label>
+                  <label style="font-size:0.72rem; color:var(--text-muted); display:flex; align-items:center; gap:0.25rem; cursor:pointer;">
+                    <input type="checkbox" id="toggleNumbers" checked onchange="render()" /> 背番号
+                  </label>
+                </div>
               </div>
               <div class="preset-grid">
                 <button onclick="applyPreset('vertical')">縦スタック</button>
@@ -1023,22 +1028,23 @@
       }
 
       if (presetName === 'vertical') {
+        // オフェンス（QB + 1〜6の縦1列スタック）
         setPlayer('offense', 1, 250, 180); // QB（ディスク保持）
-        setPlayer('offense', 2, 365, 200); // 1（スタック1枚目）
-        setPlayer('offense', 3, 415, 200); // 2
-        setPlayer('offense', 4, 465, 200); // 3
-        setPlayer('offense', 5, 515, 200); // 4
-        setPlayer('offense', 6, 565, 200); // 5
-        setPlayer('offense', 7, 615, 165); // 6
+        setPlayer('offense', 2, 365, 180); // 1（スタック1枚目）
+        setPlayer('offense', 3, 415, 180); // 2
+        setPlayer('offense', 4, 465, 180); // 3
+        setPlayer('offense', 5, 515, 180); // 4
+        setPlayer('offense', 6, 565, 180); // 5
+        setPlayer('offense', 7, 615, 180); // 6
 
-        // ディフェンス（QBと1〜6全員にぴったりマーク）
-        setPlayer('defense', 1, 265, 166); // QBのマーク
-        setPlayer('defense', 2, 365, 180); // 1のマーク（1のすぐ横）
-        setPlayer('defense', 3, 415, 180); // 2のマーク
-        setPlayer('defense', 4, 465, 180); // 3のマーク
-        setPlayer('defense', 5, 515, 180); // 4のマーク
-        setPlayer('defense', 6, 565, 180); // 5のマーク
-        setPlayer('defense', 7, 615, 140); // 6のマーク
+        // ディフェンス（QBと1〜6全員にマーク）
+        setPlayer('defense', 1, 265, 166);
+        setPlayer('defense', 2, 365, 160);
+        setPlayer('defense', 3, 415, 160);
+        setPlayer('defense', 4, 465, 160);
+        setPlayer('defense', 5, 515, 160);
+        setPlayer('defense', 6, 565, 160);
+        setPlayer('defense', 7, 615, 160);
 
         pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 268, y: 185 });
       } else if (presetName === 'horizontal') {
@@ -1060,20 +1066,21 @@
 
         pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 278, y: 185 });
       } else if (presetName === 'split32') {
-        // 手書き図準拠の3-2スプリットスタック（縦表示で上攻め・横表示で右攻め）
+        // 3-2スプリットスタック（5・6入れ替え＆スタック横位置調整反映済み）
         setPlayer('offense', 1, 310, 210); // QB（ディスク保持ハンドラー）
         setPlayer('offense', 2, 265, 130); // 1（ダンプハンドラー）
-        setPlayer('offense', 3, 475, 85);  // 2（左スタック前）
-        setPlayer('offense', 4, 525, 80);  // 3（左スタック中）
-        setPlayer('offense', 5, 575, 85);  // 4（左スタック奥）
-        setPlayer('offense', 7, 425, 210); // 5（右サイド前）
-        setPlayer('offense', 6, 465, 285); // 6（右サイド奥）
+        setPlayer('offense', 3, 475, 120); // 2（左スタック前）
+        setPlayer('offense', 4, 525, 115); // 3（左スタック中）
+        setPlayer('offense', 5, 575, 120); // 4（左スタック奥）
+        setPlayer('offense', 7, 425, 210); // 6（右サイド前）
+        setPlayer('offense', 6, 465, 285); // 5（右サイド奥）
 
+        // ディフェンス（各OFにマーク）
         setPlayer('defense', 1, 325, 200);
         setPlayer('defense', 2, 280, 120);
-        setPlayer('defense', 3, 490, 95);
-        setPlayer('defense', 4, 540, 90);
-        setPlayer('defense', 5, 590, 95);
+        setPlayer('defense', 3, 490, 130);
+        setPlayer('defense', 4, 540, 125);
+        setPlayer('defense', 5, 590, 130);
         setPlayer('defense', 7, 440, 200);
         setPlayer('defense', 6, 480, 275);
 
@@ -1176,7 +1183,7 @@
     }
 
     /*****************************************************************
-     * 7. 描画ロジック（コート・線・矢印・プレイヤー）
+     * 7. 描画ロジック（コート・線・矢印・プレイヤー・OFのみ表示）
      *****************************************************************/
     function drawCourt() {
       const vertical = isVerticalLayout();
@@ -1317,8 +1324,10 @@
 
     function drawPieces(piecesList) {
       const showNums = document.getElementById('toggleNumbers').checked;
+      const offenseOnly = document.getElementById('toggleOffenseOnly').checked;
 
       piecesList.forEach(p => {
+        if (offenseOnly && p.type === 'defense') return;
         const pos = toDisplayCoords(p.x, p.y);
         ctx.save();
 
@@ -1353,6 +1362,7 @@
           ctx.fillStyle = p.type === 'offense' ? '#0284c7' : '#e11d48';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 2;
+
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -1414,9 +1424,11 @@
     }
 
     function findHitPiece(logicalPos) {
+      const offenseOnly = document.getElementById('toggleOffenseOnly').checked;
       const pieces = steps[currentStepIndex].pieces;
       for (let i = pieces.length - 1; i >= 0; i--) {
         const p = pieces[i];
+        if (offenseOnly && p.type === 'defense') continue;
         const hitR = p.type === 'disc' ? 16 : 20;
         if (Math.hypot(p.x - logicalPos.x, p.y - logicalPos.y) <= hitR) {
           return p;
