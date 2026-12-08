@@ -1033,21 +1033,21 @@
       if (presetName === 'vertical') {
         // オフェンス（QB + 1〜6の縦1列スタック）
         setPlayer('offense', 1, 250, 180); // QB（ディスク保持）
-        setPlayer('offense', 2, 365, 180); // 1（スタック1枚目）
-        setPlayer('offense', 3, 415, 180); // 2
-        setPlayer('offense', 4, 465, 180); // 3
-        setPlayer('offense', 5, 515, 180); // 4
-        setPlayer('offense', 6, 565, 180); // 5
-        setPlayer('offense', 7, 615, 180); // 6
+        setPlayer('offense', 2, 365, 200); // 1（スタック1枚目）
+        setPlayer('offense', 3, 415, 200); // 2
+        setPlayer('offense', 4, 465, 200); // 3
+        setPlayer('offense', 5, 515, 200); // 4
+        setPlayer('offense', 6, 565, 200); // 5
+        setPlayer('offense', 7, 615, 165); // 6
 
         // ディフェンス（QBと1〜6全員にマーク）
         setPlayer('defense', 1, 265, 166);
-        setPlayer('defense', 2, 365, 160);
-        setPlayer('defense', 3, 415, 160);
-        setPlayer('defense', 4, 465, 160);
-        setPlayer('defense', 5, 515, 160);
-        setPlayer('defense', 6, 565, 160);
-        setPlayer('defense', 7, 615, 160);
+        setPlayer('defense', 2, 365, 180);
+        setPlayer('defense', 3, 415, 180);
+        setPlayer('defense', 4, 465, 180);
+        setPlayer('defense', 5, 515, 180);
+        setPlayer('defense', 6, 565, 180);
+        setPlayer('defense', 7, 615, 145);
 
         pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 268, y: 185 });
       } else if (presetName === 'horizontal') {
