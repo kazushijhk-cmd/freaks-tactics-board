@@ -658,6 +658,9 @@
             <div class="step-bar">
               <div class="step-pills" id="stepPillsContainer"></div>
               <div class="tool-group">
+                <button onclick="moveStep(-1)" title="選択中のコマを1つ前と入れ替え">◀ 入れ替え</button>
+                <button onclick="moveStep(1)" title="選択中のコマを1つ後ろと入れ替え">入れ替え ▶</button>
+                <button onclick="duplicateStep()" title="プレイヤー位置も矢印線も丸ごとコピー">📋 コマ複製</button>
                 <button onclick="addStep()">＋ コマ追加</button>
                 <button onclick="deleteCurrentStep()">コマ削除</button>
                 <button id="playAnimBtn" class="primary" onclick="togglePlayAnimation()">▶ 再生</button>
@@ -1498,7 +1501,7 @@
     canvas.addEventListener('touchend', onPointerUp);
 
     /*****************************************************************
-     * 9. ツール切替・コマ送り（ステップアニメーション）
+     * 9. ツール切替・コマ送り（追加・複製・入れ替え・再生）
      *****************************************************************/
     function setTool(tool) {
       currentTool = tool;
@@ -1554,6 +1557,35 @@
       render();
       saveDraft();
       showToast(`コマ ${currentStepIndex + 1} を追加しました`);
+    }
+
+    function duplicateStep() {
+      stopAnimation();
+      // プレイヤー位置だけでなく描画した矢印線（strokes）も丸ごとコピー
+      const clonedStep = deepClone(steps[currentStepIndex]);
+      steps.splice(currentStepIndex + 1, 0, clonedStep);
+      currentStepIndex++;
+      renderStepPills();
+      render();
+      saveDraft();
+      showToast(`コマ ${currentStepIndex} を複製してコマ ${currentStepIndex + 1} を作成しました`);
+    }
+
+    function moveStep(direction) {
+      const targetIndex = currentStepIndex + direction;
+      if (targetIndex < 0 || targetIndex >= steps.length) {
+        showToast(direction < 0 ? 'これ以上前に入れ替えられません' : 'これ以上後ろに入れ替えられません');
+        return;
+      }
+      stopAnimation();
+      const temp = steps[currentStepIndex];
+      steps[currentStepIndex] = steps[targetIndex];
+      steps[targetIndex] = temp;
+      currentStepIndex = targetIndex;
+      renderStepPills();
+      render();
+      saveDraft();
+      showToast(`コマの順番を入れ替えました（現在: コマ ${currentStepIndex + 1}）`);
     }
 
     function deleteCurrentStep() {
