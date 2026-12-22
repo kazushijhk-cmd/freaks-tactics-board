@@ -1068,26 +1068,26 @@
         setPlayer('defense', 7, 475, 295);
 
         pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 278, y: 185 });
-      } else if (presetName === 'split32') {
-        // 3-2スプリットスタック（5・6入れ替え＆スタック横位置調整反映済み）
-        setPlayer('offense', 1, 310, 210); // QB（ディスク保持ハンドラー）
-        setPlayer('offense', 2, 265, 130); // 1（ダンプハンドラー）
-        setPlayer('offense', 3, 475, 120); // 2（左スタック前）
-        setPlayer('offense', 4, 525, 115); // 3（左スタック中）
-        setPlayer('offense', 5, 575, 120); // 4（左スタック奥）
-        setPlayer('offense', 7, 425, 210); // 6（右サイド前）
-        setPlayer('offense', 6, 465, 285); // 5（右サイド奥）
+     } else if (presetName === 'split32') {
+        // 添付画像ベース（2・3・4を左サイド寄りに調整済み）
+        setPlayer('offense', 1, 240, 175); // QB（中央下・ディスク保持）
+        setPlayer('offense', 2, 200, 60);  // 1（左サイド奥）
+        setPlayer('offense', 3, 380, 46);  // 2（左サイド下・左寄せ）
+        setPlayer('offense', 4, 460, 42);  // 3（左サイド中・左寄せ）
+        setPlayer('offense', 5, 540, 52);  // 4（左サイド上・左寄せ）
+        setPlayer('offense', 6, 480, 325); // 5（右サイド）
+        setPlayer('offense', 7, 405, 180); // 6（中央前）
 
         // ディフェンス（各OFにマーク）
-        setPlayer('defense', 1, 325, 200);
-        setPlayer('defense', 2, 280, 120);
-        setPlayer('defense', 3, 490, 130);
-        setPlayer('defense', 4, 540, 125);
-        setPlayer('defense', 5, 590, 130);
-        setPlayer('defense', 7, 440, 200);
-        setPlayer('defense', 6, 480, 275);
+        setPlayer('defense', 1, 260, 160); // QBのDF
+        setPlayer('defense', 2, 222, 74);  // 1のDF
+        setPlayer('defense', 3, 398, 64);  // 2のDF
+        setPlayer('defense', 4, 478, 60);  // 3のDF
+        setPlayer('defense', 5, 558, 70);  // 4のDF
+        setPlayer('defense', 6, 480, 300); // 5のDF
+        setPlayer('defense', 7, 428, 184); // 6のDF
 
-        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 326, y: 215 });
+        pieces.push({ id: 'disc_1', type: 'disc', num: '', x: 256, y: 175 });
       } else if (presetName === 'zoneCup') {
         setPlayer('offense', 1, 240, 180); // QB
         setPlayer('offense', 2, 250, 95);  // 1
